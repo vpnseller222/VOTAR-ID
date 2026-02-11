@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M R Developer - Perfect Voter ID</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700;800;900&display=swap');
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, #a400ff 0%, #00d9ff 50%, #ff00ea 100%);
+            background-attachment: fixed;
+            display: flex; flex-direction: column; align-items: center; padding: 20px;
+            color: #fff; min-height: 100vh; margin: 0;
+        }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px; padding: 25px;
+            width: 100%; max-width: 480px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 { text-align: center; margin: 0 0 20px 0; font-weight: 900; color: #fff; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-row { grid-column: span 2; }
+
+        label { display: block; font-size: 13px; margin-bottom: 5px; font-weight: 700; }
+        input {
+            width: 100%; padding: 10px; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 10px;
+            background: rgba(255, 255, 255, 0.3); color: #000; font-weight: 600; outline: none; box-sizing: border-box;
+        }
+
+        .btn-gen {
+            width: 100%; padding: 14px; background: #ffeb3b; color: #000;
+            border: none; border-radius: 12px; font-size: 17px; font-weight: 900;
+            cursor: pointer; margin-top: 20px;
+        }
+
+        /* --- পারফেক্ট আইডি কার্ড ডিজাইন --- */
+        #preview-section { display: none; flex-direction: column; align-items: center; margin-top: 30px; }
+
+        #id-card {
+            width: 420px; /* স্ট্যান্ডার্ড সাইজ */
+            min-height: 280px; 
+            background: #fff;
+            border-radius: 15px; position: relative; overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); padding: 20px;
+            box-sizing: border-box; color: #1a1a1a;
+            display: flex; flex-direction: column;
+        }
+
+        .card-line { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: linear-gradient(90deg, #ff00ff, #00d9ff); }
+        .card-title { text-align: center; font-size: 22px; font-weight: 900; color: #e91e63; border-bottom: 1.5px solid #eee; padding-bottom: 5px; margin-bottom: 10px; }
+
+        .info-container { flex-grow: 1; }
+        .info-row { display: grid; grid-template-columns: 100px 1fr; gap: 5px; margin-bottom: 3px; line-height: 1.3; }
+        .lbl { font-size: 13px; font-weight: 700; color: #666; }
+        .val { font-size: 14px; font-weight: 700; color: #000; }
+
+        /* সিরিয়াল এরিয়া - সাইজের ভেতরে থাকবে */
+        .serial-area {
+            margin-top: 10px; border-top: 2px solid #f5f5f5; padding-top: 8px;
+            text-align: center;
+        }
+        .s-label { font-size: 14px; font-weight: 800; color: #ff00ea; display: block; }
+        .s-number { 
+            font-size: 50px; /* বড় সাইজ */
+            font-weight: 900; /* অনেক মোটা */
+            margin: 0; line-height: 1.1;
+            background: linear-gradient(45deg, #ff00ea, #a400ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .btn-download {
+            margin-top: 20px; padding: 12px 40px; background: #00d9ff;
+            color: #000; border: none; border-radius: 50px; font-weight: 900; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-container">
+    <h2>M R DEVELOPER</h2>
+    <div class="form-grid">
+        <div class="full-row"><label>নাম</label><input type="text" id="name" placeholder="নাম"></div>
+        <div><label>পিতার নাম</label><input type="text" id="father"></div>
+        <div><label>মাতার নাম</label><input type="text" id="mother"></div>
+        <div class="full-row"><label>ভোট কেন্দ্রের নাম</label><input type="text" id="center"></div>
+        <div class="full-row"><label>ভোটার আইডি</label><input type="text" id="vId"></div>
+        <div class="full-row"><label>সিরিয়াল নাম্বার</label><input type="text" id="serial" placeholder="অনেক মোটা হবে"></div>
+    </div>
+    <button class="btn-gen" onclick="generatePreview()">জেনারেট কার্ড</button>
+</div>
+
+<div id="preview-section">
+    <div id="id-card">
+        <div class="card-line"></div>
+        <div class="card-title">ভোটার তথ্য কার্ড</div>
+        
+        <div class="info-container">
+            <div class="info-row"><span class="lbl">নাম:</span> <span class="val" id="pName"></span></div>
+            <div class="info-row"><span class="lbl">পিতা:</span> <span class="val" id="pFather"></span></div>
+            <div class="info-row"><span class="lbl">মাতা:</span> <span class="val" id="pMother"></span></div>
+            <div class="info-row"><span class="lbl">কেন্দ্র:</span> <span class="val" id="pCenter"></span></div>
+            <div class="info-row"><span class="lbl">আইডি নং:</span> <span class="val" id="pVId"></span></div>
+        </div>
+
+        <div class="serial-area">
+            <span class="s-label">সিরিয়াল নাম্বার</span>
+            <span class="s-number" id="pSerial"></span>
+        </div>
+    </div>
+    <button class="btn-download" onclick="downloadImage()">ডাউনলোড PNG</button>
+</div>
+
+<script>
+    function generatePreview() {
+        if(!document.getElementById('name').value) { alert("নাম লিখুন!"); return; }
+
+        document.getElementById('pName').innerText = document.getElementById('name').value;
+        document.getElementById('pFather').innerText = document.getElementById('father').value;
+        document.getElementById('pMother').innerText = document.getElementById('mother').value;
+        document.getElementById('pCenter').innerText = document.getElementById('center').value;
+        document.getElementById('pVId').innerText = document.getElementById('vId').value;
+        document.getElementById('pSerial').innerText = document.getElementById('serial').value;
+
+        document.getElementById('preview-section').style.display = 'flex';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function downloadImage() {
+        const card = document.getElementById('id-card');
+        domtoimage.toPng(card, { quality: 1.0, scale: 2 })
+        .then(function (dataUrl) {
+            var link = document.createElement('a');
+            link.download = 'M_R_Voter_Card.png';
+            link.href = dataUrl;
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
